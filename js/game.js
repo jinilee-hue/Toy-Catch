@@ -63,6 +63,7 @@
     stats: null,                                        // this game's counts for the shared progress record (saveProgress)
     taught: false, demo: null,                          // the how-to demo: shown this visit · running ({ seats }) (teachDemo)
     level: 1, poor: 0, driftT: 0,                       // the level to play (LEVELS) · poor games in a row · the wander's clock
+    streak: 0, praised: false,                          // right friends in a row · this game's first praise said (praiseOk)
   };
   {                                                     // the saved level (claw-level; else the shared record's)
     let a = null;
@@ -1154,6 +1155,7 @@
     setScreen('game');
     machine.setScreen(['LEVEL ' + G.level, 'READY TO PLAY!'], '#ffd23f');   // (the level this game is played at)
     G.score = 0; G.caught = []; G.round = -1; G.tries = 0; G.miss = 0; G.interacted = false; G.demoRan = false;   // (the round-1 guide again)
+    G.streak = 0; G.praised = false;                     // (a new game: its first right friend is praised again — praiseOk)
     G.stats = { goes: 0, wrong: 0, misses: 0, t0: performance.now(), saved: false, level: G.level };
     resetScore();
     const coins = LV().coins;
@@ -1301,7 +1303,7 @@
     if (tok !== G.tok) return;
     if (G.demo) return slips ? null : held;              // the how-to demo takes it from here (teachDemo): no reward, no record
     if (!held || slips) {
-      G.miss++; if (G.stats) G.stats.misses++;
+      G.miss++; G.streak = 0; if (G.stats) G.stats.misses++;   // (a miss breaks the run of right friends: praiseOk)
       if (!cand) { A.sfxPlay('whiff'); await A.say('t:miss'); }
       else if (zone === 'knock') { A.sfxPlay('whiff'); await A.say('t:center'); }
       else await A.say('t:slip');
@@ -1311,7 +1313,7 @@
     }
     G.miss = 0;                                       // a good grab: the next loose grip takes its chances again
     if (cand.sound === G.target) await correct(cand, tok);
-    else { if (G.stats) G.stats.wrong++; await wrong(cand, tok); }
+    else { G.streak = 0; if (G.stats) G.stats.wrong++; await wrong(cand, tok); }   // (the wrong friend breaks the run too)
   }
   /* it slips out of a loose grip: tips over, drops back onto its seat with a bounce, and wobbles */
   async function slip(p, side, tok) {
@@ -1348,6 +1350,18 @@
     G.aimX = claw.x;
   }
   function plushScreen(p, dy = 0) { return S.project(p.root.getWorldPosition(V(0, 0, 0)).add(V(0, p.gripY + dy, 0))); }
+  /* praise lines, the phonics games' shared rule (user 2026-12-02: "게임 중간에 독려를 너무 많이 하는것도 학습에 방해"):
+     "Yes! You did it!" (t:great3, Korean 해냈어! 최고야!) only for a game's FIRST right friend and when the right friends
+     in a row reach 3 (then the run counts from 0 again: every 3rd in a row). A miss, a slip, the wrong friend (or a
+     time-up) breaks the run (G.streak = 0); a new game starts over (startGame). Every other right friend keeps the
+     fanfare, confetti, coin and "/m/ /m/ monkey" — only the praise line is left out. The result's praise stays; the
+     how-to demo's line is the glove's, not the child's catch (teachDemo, unchanged). Call once per right friend. */
+  function praiseOk() {
+    const first = !G.praised;
+    G.praised = true; G.streak++;
+    if (G.streak >= 3) { G.streak = 0; return true; }
+    return first;
+  }
 
   async function correct(p, tok) {
     const sp = plushScreen(p);
@@ -1358,7 +1372,7 @@
     addScore(COINS.win, sp);                             // a coin back: it pops out of the friend and flies into your coins
     const fw = () => { const r = S.project(V(lerp(-3, 3, Math.random()), lerp(2.4, 3.8, Math.random()), 0)); FX.firework(r.x, r.y); A.sfxPlay('pop'); };
     fw(); setTimeout(fw, 350); setTimeout(fw, 700);
-    await A.say('t:great3');
+    if (praiseOk()) await A.say('t:great3');            // "Yes! You did it!" only now and then; otherwise no wait for it
     if (tok !== G.tok) return;
     // to the chute: up and forward over the front row first, then along the front to the left corner — only as far left
     // as keeps the whole friend inside the glass (the turtle's head and the fish's lips went through the left wall)
@@ -1534,7 +1548,7 @@
 
   async function timeUp() {
     const tok = G.tok;
-    G.busy = true; setDrop(false);
+    G.busy = true; setDrop(false); G.streak = 0;        // (a round lost to the clock breaks the run: praiseOk)
     A.sfxPlay('buzz');
     showPrompt($('#bigMsg'), 'TIME’S UP!', 'pink', 10.5);
     await A.say('t:timeup');
