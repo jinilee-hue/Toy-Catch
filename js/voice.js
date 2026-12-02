@@ -202,14 +202,14 @@ window.CLAW_VOICE = {
 "t:tryit": [
 "t_tryit.mp3",
 0.0,
-0.893,
-1.19
+0.828,
+1.51
 ],
 "k:tryit": [
 "k_tryit.mp3",
 0.0,
-1.303,
-1.15
+1.29,
+1.46
 ],
 "w:turkey": [
 "w_turkey.mp3",
@@ -274,56 +274,56 @@ window.CLAW_VOICE = {
 "k:hello": [
 "k_hello.mp3",
 0.0,
-1.209,
-3.288
+1.208,
+3.624
 ],
 "k:find": [
 "k_find.mp3",
 0.0,
-1.452,
-2.16
+1.418,
+2.112
 ],
 "k:howto": [
 "k_howto.mp3",
 0.0,
-1.147,
-2.544
+1.438,
+2.616
 ],
 "k:miss": [
 "k_miss.mp3",
 0.0,
-1.289,
-3.192
+1.606,
+3.48
 ],
 "k:timeup": [
 "k_timeup.mp3",
 0.0,
-1.38,
-1.296
+1.913,
+1.584
 ],
 "k:allcaught": [
 "k_allcaught.mp3",
 0.0,
-1.365,
-2.376
+1.869,
+2.712
 ],
 "k:result": [
 "k_result.mp3",
 0.0,
-1.362,
-2.4
+1.481,
+3.048
 ],
 "k:slip": [
 "k_slip.mp3",
 0.0,
-1.171,
-2.712
+1.353,
+2.856
 ],
 "k:center": [
 "k_center.mp3",
-0.01,
-1.098,
-2.03
+0.0,
+1.847,
+2.136
 ]
 },
 "lines": {
@@ -334,7 +334,7 @@ window.CLAW_VOICE = {
 "again": "Try again! Listen.",
 "playagain": "Let's play again!",
 "ready": "Ready? Let's play!",
-"tryit": "Now you try!",
+"tryit": "Now it's your turn!",
 "hello": "Hi, friends! Welcome to Toy Catch!",
 "find": "Catch a friend that starts with",
 "howto": "Move the claw, then press the button!",
@@ -353,7 +353,7 @@ window.CLAW_VOICE = {
 "again": "다시 해 보자! 잘 들어 봐.",
 "playagain": "한 번 더 하자!",
 "ready": "준비됐니? 시작하자!",
-"tryit": "이제 혼자 해 봐!",
+"tryit": "이번엔 직접 해 봐!",
 "hello": "안녕, 친구들! 토이 캐치에 온 걸 환영해!",
 "find": "소리로 시작하는 친구를 뽑아 봐!",
 "howto": "집게를 움직이고, 버튼을 눌러 봐!",
