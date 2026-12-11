@@ -29,7 +29,7 @@ from PIL import Image, ImageDraw
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DL = pathlib.Path.home() / 'Downloads'
 OUT = ROOT / 'assets' / 'img'
-FRIENDS = ['monkey', 'mouse', 'ant', 'seal', 'turkey', 'turtle', 'cat', 'cow', 'dog', 'fish', 'duck']
+FRIENDS = ['monkey', 'mouse', 'ant', 'seal', 'turkey', 'turtle', 'cat', 'cow', 'dog', 'fish', 'duck', 'puppy', 'nut', 'iguana']
 # friends with no drawn game picture: cut from their character sheet by tools/sheet_front.py (not from ~/Downloads)
 SRC = {'duck': ROOT / 'design' / 'art' / 'duck_front.png'}
 # --spin: the friends redrawn as 360° turntables (user, 2026-11-19: design/turntable/<kind>.gif, frames in
@@ -55,6 +55,7 @@ HEAD_FIX = {
     'fish': (0.52, 0.42, 0.30, 0.34),
     'seal': (0.5, 0.265, 0.39, 0.24),      # head and body are one shape: the chin is where the sweater starts
     'turkey': (0.5, 0.235, 0.25, 0.215),   # the head, not the tail fan behind it
+    'iguana': (0.50, 0.24, 0.40, 0.22),    # the big head, above the shirt (the auto box ran down over the letter)
 }
 
 

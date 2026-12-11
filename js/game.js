@@ -22,6 +22,27 @@
   const LETTERS = ['m', 'a', 's', 't'];
   const POOL = { m: ['monkey', 'mouse'], a: ['ant'], s: ['seal'], t: ['turkey', 'turtle'] };
   const OTHERS = ['cat', 'cow', 'dog', 'duck', 'fish'];  // c d f: never a target, always a wrong answer
+  /* ?unit=1 (m a s t p) and ?unit=2 (n i c f d). No query keeps the original four sounds. A unit has five sounds and
+     six seats, so each game plays four of the five (one friend each) plus two that are not the round. */
+  const UNIT = [1, 2].includes(+qs.get('unit')) ? +qs.get('unit') : 0;
+  const UNIT_SET = {
+    1: {
+      letters: ['m', 'a', 's', 't', 'p'],
+      pool: { m: ['monkey', 'mouse'], a: ['ant'], s: ['seal'], t: ['turkey', 'turtle'], p: ['puppy'] },
+      others: ['cat', 'cow', 'dog', 'duck', 'fish'],
+      label: 'M A S T P',
+    },
+    2: {
+      letters: ['n', 'i', 'c', 'f', 'd'],
+      pool: { n: ['nut'], i: ['iguana'], c: ['cat', 'cow'], f: ['fish'], d: ['dog', 'duck'] },
+      others: ['monkey', 'mouse', 'ant', 'seal', 'turkey', 'turtle'],
+      label: 'N I C F D',
+    },
+  };
+  const unitLetters = () => UNIT ? UNIT_SET[UNIT].letters : LETTERS;
+  const unitPool = () => UNIT ? UNIT_SET[UNIT].pool : POOL;
+  const unitOthers = () => UNIT ? UNIT_SET[UNIT].others : OTHERS;
+  const unitLabel = () => UNIT ? UNIT_SET[UNIT].label : 'M A S T';
   const ROUND_SEC = +(qs.get('sec') || 45);
   const PS = 1.3;                                       // plush scale in the machine
   /* aiming: how far (machine units, along x) the claw is from the middle of the friend's head when it comes down.
@@ -93,7 +114,7 @@
     app.classList.toggle('timer', TIMER);               // (the round clock only with ?sec=N)
     machine = Machine.build(); claw = machine.claw;
     S.machine = machine; S.scene.add(machine.group);
-    machine.setScreen(['LEVEL ' + G.level, 'M A S T']);   // (the panel's little screen: the level START goes on at)
+    machine.setScreen(['LEVEL ' + G.level, unitLabel()]);   // (the panel's little screen: the level START goes on at)
     FX.init($('#fx'));
     setBar(55);
     await A.sleep(20);
@@ -320,7 +341,7 @@
     yellow: ['#fff28a', '#ffdf2e', '#ffcd14', '#f4b30a', '#df9804', '#a96f02', '#fffbae'],   // (the logo's Y)
     blue:   ['#97e4ff', '#66cbf9', '#45b2f3', '#2f98e4', '#2383d1', '#13589e', '#94ecff'],   // (the logo's first C)
   };
-  const LETTER_JELLY = { m: 'purple', a: 'green', s: 'orange', t: 'pink' };
+  const LETTER_JELLY = { m: 'purple', a: 'green', s: 'orange', t: 'pink', p: 'blue', n: 'yellow', i: 'green', c: 'orange', f: 'pink', d: 'purple' };
   const RAINBOW = ['pink', 'orange', 'yellow', 'green', 'blue', 'purple'];   // the logo's / START's order, letter by letter
   /* opts: plate (false: no plate — the letters stand straight on their pill, HUD) · F (font px, default 220: the
      canvas resolution) or H (the canvas height in px: F to fit it). pal: one palette, or a list of palettes the letters
@@ -814,11 +835,31 @@
     const shuffle = arr => arr.slice().sort(() => Math.random() - 0.5);
     const fixed = qs.get('kinds');
     let kinds;
-    if (fixed) kinds = fixed.split(',');
-    else {
+    if (fixed) {
+      kinds = fixed.split(',');
+      const sounds = [];
+      kinds.forEach(k => {
+        const L = k[0];
+        const pool = unitPool()[L];
+        if (pool && pool.includes(k) && !sounds.includes(L)) sounds.push(L);
+      });
+      G.roundLetters = sounds.length ? sounds : unitLetters().slice(0, UNIT ? 4 : unitLetters().length);
+    } else if (!UNIT) {
       const m2 = shuffle(POOL.m), t2 = shuffle(POOL.t), o = shuffle(OTHERS);
       kinds = [m2[0], 'ant', 'seal', t2[0], o[0], LV().wrong >= 2 ? o[1] : shuffle([m2[1], t2[1], ...o.slice(1)])[0]];
       kinds = shuffle(kinds);
+      G.roundLetters = LETTERS.slice();
+    } else {
+      const pool = unitPool(), others = shuffle(unitOthers());
+      let letters = (qs.get('order') || '').split(',').filter(L => unitLetters().includes(L));
+      const rest = shuffle(unitLetters().filter(L => !letters.includes(L)));
+      letters = letters.concat(rest).slice(0, 4);
+      G.roundLetters = letters;
+      const targets = letters.map(L => shuffle(pool[L])[0]);
+      const spare = [];
+      letters.forEach((L, i) => pool[L].forEach(k => { if (k !== targets[i]) spare.push(k); }));
+      const sixth = LV().wrong >= 2 || !spare.length ? others[1] : shuffle(spare.concat(others.slice(1)))[0];
+      kinds = shuffle(targets.concat([others[0], sixth]));
     }
     /* every friend must fit its seat: the left front seat is next to the prize chute and the outer seats are next to
        the glass — the wide turtle (and fish) reached into the chute (user: "거북이 일때는 인형빠지는 영역을 침범해").
@@ -878,7 +919,8 @@
     }
   }
   function buildTray() {
-    $('#tray').innerHTML = LETTERS.map(() => '<div class="slot"></div>').join('');
+    const letters = G.targets && G.targets.length ? G.targets : (G.roundLetters || LETTERS);
+    $('#tray').innerHTML = letters.map(() => '<div class="slot"></div>').join('');
   }
 
   /* ── layout: CSS variables from the 3D machine (HTML bits hang round it) ─────────────────────────── */
@@ -1160,9 +1202,10 @@
     resetScore();
     const coins = LV().coins;
     setTimeout(() => { if (tok === G.tok) addScore(coins); }, 500);   // this game's coins come in as the HUD shows
+    const base = (G.roundLetters || LETTERS).slice();
+    const order = (qs.get('order') || '').split(',').filter(x => base.includes(x));
+    G.targets = order.length ? order : base.sort(() => Math.random() - 0.5);
     buildTray();
-    const order = (qs.get('order') || '').split(',').filter(x => LETTERS.includes(x));
-    G.targets = order.length ? order : LETTERS.slice().sort(() => Math.random() - 0.5);
     G.aimX = 0;
     await dolly(1, 1000);
     if (tok !== G.tok) return;
@@ -1563,7 +1606,7 @@
   async function finish(tok) {
     G.busy = true; G.timerOn = false; setDrop(false);
     const n = G.caught.length;
-    const all = n >= LETTERS.length;
+    const all = n >= G.targets.length;
     const stars = all ? 3 : n >= 2 ? 2 : n >= 1 ? 1 : 0;
     saveProgress(tok, n, all, stars);                    // (the game is over now, even if Exit comes during the dolly)
     keepStars(tok, stars);
@@ -1644,7 +1687,7 @@
      'claw-friends': { got: { monkey: 2, … }, best: 0–3, stars }). The title's friends button (top left) opens it: the 6
      target friends, a caught one in colour with ×N (tap: "/m/ /m/ monkey", the prize's clips), not yet a silhouette with
      '?', and the best stars under them. A friend counts as it comes out of the prize door; the stars when a game ends. */
-  const FRIENDS_KEY = 'claw-friends', TARGET_FRIENDS = LETTERS.flatMap(L => POOL[L]);
+  const FRIENDS_KEY = 'claw-friends', TARGET_FRIENDS = unitLetters().flatMap(L => unitPool()[L]);
   const album = (() => {
     let a = null;
     try { a = JSON.parse(localStorage.getItem(FRIENDS_KEY) || 'null'); } catch (e) { /* storage off */ }
@@ -1696,7 +1739,7 @@
     for (const p of Object.values(G.all)) { if (p.root.parent) p.root.parent.remove(p.root); }
     setupPlushes();
     claw.set(claw.x, claw.HOME_Y, 0.15); claw.setGrip(claw.OPEN * 0.55);
-    machine.setScreen(['LEVEL ' + G.level, 'M A S T']);
+    machine.setScreen(['LEVEL ' + G.level, unitLabel()]);
     machine.coin.visible = false;
     resetScore();
     app.classList.remove('inserting');
