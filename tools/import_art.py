@@ -29,7 +29,7 @@ from PIL import Image, ImageDraw
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DL = pathlib.Path.home() / 'Downloads'
 OUT = ROOT / 'assets' / 'img'
-FRIENDS = ['monkey', 'mouse', 'ant', 'seal', 'turkey', 'turtle', 'cat', 'cow', 'dog', 'fish', 'duck', 'puppy', 'nut', 'iguana']
+FRIENDS = ['monkey', 'mouse', 'ant', 'seal', 'turkey', 'turtle', 'cat', 'cow', 'dog', 'fish', 'duck', 'puppy', 'iguana']
 # friends with no drawn game picture: cut from their character sheet by tools/sheet_front.py (not from ~/Downloads)
 SRC = {'duck': ROOT / 'design' / 'art' / 'duck_front.png'}
 # --spin: the friends redrawn as 360° turntables (user, 2026-11-19: design/turntable/<kind>.gif, frames in

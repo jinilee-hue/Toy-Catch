@@ -202,7 +202,7 @@ python3 tools/serve.py 5231                    # http://127.0.0.1:5231/  (그냥
 /Users/jini/.local/bin/uv run --with numpy python tools/build_voice.py
 /Users/jini/.local/bin/uv run --with numpy --with scipy --with pyloudnorm python tools/make_bgm.py
 ```
-URL 옵션: `?sec=10`(라운드 시계를 다시 켬, 테스트용) · `?order=m,a,s,t` · `?kinds=cat,seal,ant,turtle,monkey,dog`(뒷줄 3 → 앞줄 3, 자리 고정) · `?nohint` · `?unit=1`(m a s t p, 한 판에 다섯 소리 중 네 개) · `?unit=2`(n i c f d, 같은 방식. nut·iguana가 정답, Unit 1 인형이 오답). 주소에 unit이 없으면 예전처럼 m a s t 네 소리.
+URL 옵션: `?sec=10`(라운드 시계를 다시 켬, 테스트용) · `?order=m,a,s,t` · `?kinds=cat,seal,ant,turtle,monkey,dog`(뒷줄 3 → 앞줄 3, 자리 고정) · `?nohint` · `?unit=1`(m a s t p, 한 판에 다섯 소리 중 네 개) · `?unit=2`(i c f d 네 소리 — 교재에 n 동물이 없어 n은 뺐다, iguana·cat/cow·fish·dog/duck이 정답, Unit 1 인형이 오답). 주소에 unit이 없으면 예전처럼 m a s t 네 소리.
 
 3D 인형 다시 만들기 — 형상 TripoSG(`~/dev/tools/TripoSG`, 자체 venv, `tools/tsg_mesh.py`), 색 배치 MV-Adapter
 (`~/dev/tools/MV-Adapter`, 자체 venv: torch · diffusers 0.32.2 · transformers 4.48.3 · peft 0.14 · trimesh, 가중치 SDXL fp16 +

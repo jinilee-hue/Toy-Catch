@@ -22,8 +22,10 @@
   const LETTERS = ['m', 'a', 's', 't'];
   const POOL = { m: ['monkey', 'mouse'], a: ['ant'], s: ['seal'], t: ['turkey', 'turtle'] };
   const OTHERS = ['cat', 'cow', 'dog', 'duck', 'fish'];  // c d f: never a target, always a wrong answer
-  /* ?unit=1 (m a s t p) and ?unit=2 (n i c f d). No query keeps the original four sounds. A unit has five sounds and
-     six seats, so each game plays four of the five (one friend each) plus two that are not the round. */
+  /* ?unit=1 (m a s t p) and ?unit=2 (i c f d). No query keeps the original four sounds. Unit 1 has five sounds and
+     six seats, so each game plays four of the five (one friend each) plus two that are not the round. Unit 2 has no n:
+     the friends are animals and FPR K has no n-animal (user: "동물로 할건데 nut는 동물이 아니잖아" → "puppy, iguana 만 넣고
+     nut 만든건 빼"), so it plays its four sounds every game, like Phonics Match's Unit 2 animal board. */
   const UNIT = [1, 2].includes(+qs.get('unit')) ? +qs.get('unit') : 0;
   const UNIT_SET = {
     1: {
@@ -33,10 +35,10 @@
       label: 'M A S T P',
     },
     2: {
-      letters: ['n', 'i', 'c', 'f', 'd'],
-      pool: { n: ['nut'], i: ['iguana'], c: ['cat', 'cow'], f: ['fish'], d: ['dog', 'duck'] },
+      letters: ['i', 'c', 'f', 'd'],
+      pool: { i: ['iguana'], c: ['cat', 'cow'], f: ['fish'], d: ['dog', 'duck'] },
       others: ['monkey', 'mouse', 'ant', 'seal', 'turkey', 'turtle'],
-      label: 'N I C F D',
+      label: 'I C F D',
     },
   };
   const unitLetters = () => UNIT ? UNIT_SET[UNIT].letters : LETTERS;
@@ -341,7 +343,7 @@
     yellow: ['#fff28a', '#ffdf2e', '#ffcd14', '#f4b30a', '#df9804', '#a96f02', '#fffbae'],   // (the logo's Y)
     blue:   ['#97e4ff', '#66cbf9', '#45b2f3', '#2f98e4', '#2383d1', '#13589e', '#94ecff'],   // (the logo's first C)
   };
-  const LETTER_JELLY = { m: 'purple', a: 'green', s: 'orange', t: 'pink', p: 'blue', n: 'yellow', i: 'green', c: 'orange', f: 'pink', d: 'purple' };
+  const LETTER_JELLY = { m: 'purple', a: 'green', s: 'orange', t: 'pink', p: 'blue', i: 'green', c: 'orange', f: 'pink', d: 'purple' };
   const RAINBOW = ['pink', 'orange', 'yellow', 'green', 'blue', 'purple'];   // the logo's / START's order, letter by letter
   /* opts: plate (false: no plate — the letters stand straight on their pill, HUD) · F (font px, default 220: the
      canvas resolution) or H (the canvas height in px: F to fit it). pal: one palette, or a list of palettes the letters
