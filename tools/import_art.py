@@ -31,7 +31,10 @@ DL = pathlib.Path.home() / 'Downloads'
 OUT = ROOT / 'assets' / 'img'
 FRIENDS = ['monkey', 'mouse', 'ant', 'seal', 'turkey', 'turtle', 'cat', 'cow', 'dog', 'fish', 'duck', 'puppy', 'iguana']
 # friends with no drawn game picture: cut from their character sheet by tools/sheet_front.py (not from ~/Downloads)
-SRC = {'duck': ROOT / 'design' / 'art' / 'duck_front.png'}
+SRC = {'duck': ROOT / 'design' / 'art' / 'duck_front.png',
+       # the plush iguana (user 2026-12-11: "다운로드에 iguana.png 파일 받아놨어. 이걸로 이미지 다시 만들어"): its 6-way sheet's front view,
+       # cut and upscaled like the duck (design/turnaround/iguana/ holds the sheet's four views)
+       'iguana': ROOT / 'design' / 'art' / 'iguana_front.png'}
 # --spin: the friends redrawn as 360° turntables (user, 2026-11-19: design/turntable/<kind>.gif, frames in
 # design/turntable/<kind>/fNN.png, f13 = the front): their game picture is the turntable's front frame
 SPIN_SRC = ROOT / 'design' / 'turntable'
@@ -55,7 +58,7 @@ HEAD_FIX = {
     'fish': (0.52, 0.42, 0.30, 0.34),
     'seal': (0.5, 0.265, 0.39, 0.24),      # head and body are one shape: the chin is where the sweater starts
     'turkey': (0.5, 0.235, 0.25, 0.215),   # the head, not the tail fan behind it
-    'iguana': (0.50, 0.24, 0.40, 0.22),    # the big head, above the shirt (the auto box ran down over the letter)
+    'iguana': (0.50, 0.28, 0.33, 0.22),    # the head down to its yellow jaw (the auto box ran on over the arms and the belly)
 }
 
 

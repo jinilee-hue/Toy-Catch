@@ -840,5 +840,85 @@
     ]
    }
   ]
+ },
+ "iguana": {
+  "w": 485,
+  "h": 600,
+  "parts": [
+   {
+    "name": "head",
+    "type": "head",
+    "parent": "body",
+    "id": 2,
+    "j": [
+     0.5,
+     0.49
+    ]
+   },
+   {
+    "name": "crest",
+    "type": "antenna",
+    "parent": "head",
+    "id": 3,
+    "j": [
+     0.5,
+     0.08
+    ]
+   },
+   {
+    "name": "arm_l",
+    "type": "arm",
+    "parent": "body",
+    "id": 4,
+    "j": [
+     0.27,
+     0.52
+    ]
+   },
+   {
+    "name": "arm_r",
+    "type": "arm",
+    "parent": "body",
+    "id": 5,
+    "j": [
+     0.73,
+     0.52
+    ]
+   },
+   {
+    "name": "leg_l",
+    "type": "leg",
+    "parent": "body",
+    "id": 6,
+    "j": [
+     0.31,
+     0.8
+    ]
+   },
+   {
+    "name": "leg_r",
+    "type": "leg",
+    "parent": "body",
+    "id": 7,
+    "j": [
+     0.68,
+     0.8
+    ]
+   },
+   {
+    "name": "tail",
+    "type": "tail",
+    "parent": "body",
+    "back": [
+     -0.23,
+     0.345
+    ],
+    "id": 8,
+    "j": [
+     0.53,
+     0.77
+    ]
+   }
+  ]
  }
 }

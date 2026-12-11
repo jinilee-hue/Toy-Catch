@@ -69,7 +69,7 @@ MERGE_LUM = {'turtle': 1.5, 'fish': 1.5}
 MERGE_CH = {'dog': 8}
 # per friend, which source places the fabrics round the back: the seal's MV views guessed a yellow jacket back (the
 # sheet draws it blue) — the sheet's labels for it
-TEX_KIND = {'seal': 'clean', 'puppy': 'clean', 'iguana': 'clean'}
+TEX_KIND = {'seal': 'clean', 'puppy': 'clean'}
 MV_TRUST = float(os.environ.get('TC_MVT', 9))     # (Lab distance, L x 0.6: an MV region this far from every picture colour is left out)
 SEAM_SMOOTH = int(os.environ.get('TC_SEAM', 40))      # (diffusion rounds for the fabric seams on the fine mesh)
 ISLAND = 0.002                                   # (patches smaller than this share of the surface are absorbed)
@@ -555,10 +555,10 @@ TURN_DIR = os.path.join(ROOT, 'design', 'turnaround')
 # 'left' is the character's left side, seen from +x). Side-on friends (picture = a side view, head toward -x): their
 # 'left' is the picture's side, 'front' faces the head, 'back' the tail, 'right' the far flank
 TURN_MAP = {'front': 'front', 'side': 'left', 'back': 'back', 'side2': 'right'}
-TURN_NO_TAILS = ('mouse', 'duck', 'puppy', 'iguana')   # (puppy, iguana: the sheet's side is a new drawing, not this mesh's outline)
+TURN_NO_TAILS = ('mouse', 'duck', 'puppy', 'iguana')   # (puppy: the sheet's side is a new drawing, not this mesh's outline; iguana: TripoSG makes its tail)
 # the turnaround is a new drawing, not a render of this mesh: fitting the depth flattened the head, and the side
 # drawings put the shirt on the legs. The back view only says which fabric wraps round (LABEL_VIEWS), baked clean.
-TURN_COLOR = ('puppy', 'iguana')
+TURN_COLOR = ('puppy',)                          # (the plush iguana's turnaround, 2026-12-11, is its own 6-way sheet: shape and colours from it)
 TURN_MAP_SIDE = {'front': 'left', 'head': 'front', 'tail': 'back', 'flank': 'right'}
 
 
@@ -1610,7 +1610,7 @@ SHEET_OWN = ('turkey',)
 FAN = {}
 # which sheet views place the fabrics: the mouse's side view hangs its arms down the flanks (the picture holds the
 # paws up at the chest) — grey patches on the shirt's sides; its back view alone wraps the shirt round
-LABEL_VIEWS = {'mouse': ('back',), 'puppy': ('back',), 'iguana': ('back',)}
+LABEL_VIEWS = {'mouse': ('back',), 'puppy': ('back',)}
 # friends whose SHEET_DROP holes stay empty (the picture's fabrics reach in round the mesh instead): the turkey's
 # brown head-back on the sheet, dropped, is the picture's red head
 NO_HOLE_FILL = ('turkey',)                      # (how far behind the picture's seeds the sheet's start)               # the bake's views that are the user's picture (not the sheet)

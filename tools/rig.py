@@ -322,6 +322,12 @@ def rig_mesh(kind, r, art, cut=True, log=print):
         seed[col] = bi[p['name']]
     # the body's own columns are the body all the way to its back (the back of the torso behind the shirt)
     seed[(seed < 0) & (lid == 1) & inner[py, px]] = 0
+    # a part that runs on behind the body (the iguana's tail: only its tip shows past a leg in the picture, the rest is
+    # in the body's columns): `back` [z, y] as shares of the height — the mesh behind z and below y is that part
+    for p in parts:
+        if p.get('back'):
+            zc, yc = p['back']
+            seed[(P[:, 2] < zc * h) & (P[:, 1] < yc * h)] = bi[p['name']]
     Ns = N.copy()
     _, E0 = graph(P, F)
     for _ in range(4):

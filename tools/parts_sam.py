@@ -132,6 +132,18 @@ PROMPTS = {
         ('fin_bottom', H(pos=[(0.63, 0.92), (0.58, 0.90)], neg=[(0.53, 0.78), (0.62, 0.80)], max=0.04, j=(0.58, 0.86), type='fin')),
         ('lips', H(pos=[(0.03, 0.60)], neg=[(0.12, 0.60)], max=0.02, j=(0.07, 0.60))),
     ],
+    # the plush iguana (user 2026-12-11: its 6-way sheet; "모션도 추가하구"): standing, arms out, the spike on its crown
+    # springs like an antenna; the tail shows only past its right leg (the rest is behind the body)
+    'iguana': [
+        ('head', H(pos=[(0.50, 0.22), (0.30, 0.32), (0.70, 0.32), (0.50, 0.40), (0.24, 0.40), (0.76, 0.40), (0.31, 0.17), (0.37, 0.13)], neg=[(0.50, 0.62), (0.08, 0.62), (0.92, 0.62), (0.50, 0.03)], box=(0.17, 0.06, 0.83, 0.50), max=0.4, j=(0.50, 0.49))),
+        ('crest', H(pos=[(0.50, 0.03), (0.49, 0.06)], neg=[(0.50, 0.15)], max=0.02, j=(0.50, 0.08), type='antenna')),
+        ('arm_l', H(pos=[(0.05, 0.66), (0.15, 0.58)], neg=[(0.34, 0.65), (0.25, 0.85), (0.25, 0.40)], max=0.1, j=(0.27, 0.52))),
+        ('arm_r', H(pos=[(0.95, 0.66), (0.85, 0.58)], neg=[(0.66, 0.65), (0.75, 0.85), (0.75, 0.40)], max=0.1, j=(0.73, 0.52))),
+        ('leg_l', H(pos=[(0.28, 0.96), (0.27, 0.86)], neg=[(0.45, 0.80), (0.05, 0.66), (0.50, 0.92)], max=0.1, j=(0.31, 0.80))),
+        ('leg_r', H(pos=[(0.70, 0.96), (0.72, 0.86)], neg=[(0.55, 0.80), (0.88, 0.81), (0.50, 0.92)], max=0.1, j=(0.68, 0.80))),
+        # (the tail's base is behind the body: joint there, and the mesh behind the lower back is the tail — `back`, rig.py)
+        ('tail', H(pos=[(0.88, 0.81), (0.83, 0.84)], neg=[(0.73, 0.88), (0.80, 0.70)], box=(0.77, 0.76, 0.96, 0.89), max=0.03, j=(0.53, 0.77), back=(-0.23, 0.345))),
+    ],
 }
 # label-map priority: later parts are drawn over earlier ones (ears over the head, antennae over the hat …)
 ORDER = ('head', 'fan', 'hat', 'crest', 'ear', 'antenna', 'arm', 'wing', 'leg', 'tail', 'fin', 'lips')
@@ -249,6 +261,8 @@ def main():
             if name.startswith('_'):
                 continue
             e = {'name': name, 'type': ptype(name, p), 'parent': parent_of(name, p, names)}
+            if p.get('back'):
+                e['back'] = list(p['back'])
             if p.get('mesh'):
                 e['mesh'] = p['mesh']
             else:

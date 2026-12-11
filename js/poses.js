@@ -538,6 +538,22 @@
         o.lean = 0.05 * e * wave(t, 1);
       },
     },
+    iguana: {
+      // a little dino "rawr" (user 2026-12-11: "모션도 추가하구"): claws up, chin up, stomp-stomp with the crest boinging
+      // and the tail swishing behind (its bone runs from the lower back: y turns it side to side, x lifts it)
+      dur: 1.6,
+      act(t, o) {
+        const e = env(t, 1.6, 0.3, 0.4);
+        o.r('arm_l', 0, 0, -e * (0.75 + 0.1 * wave(t - 0.3, 3) * sm(0.25, 0.4, t))); o.r('arm_r', 0, 0, e * (0.75 + 0.1 * wave(t - 0.3, 3, 0.5) * sm(0.25, 0.4, t)));   // claws up, wiggling
+        o.r('head', -0.12 * e, 0, 0.06 * e * wave(t, 1.25));
+        const s1 = bell(t, 0.55, 0.13), s2 = bell(t, 0.95, 0.13);
+        o.r('leg_r', 0, 0, 0.24 * s1); o.r('leg_l', 0, 0, -0.24 * s2);
+        o.r('tail', 0.15 * e, 0.5 * e * wave(t, 2.5), 0);
+        o.kick(0.68, 'crest', 0, 0, 5); o.kick(1.08, 'crest', 0, 0, -5);
+        o.hop = 0.022 * (bell(t, 0.66, 0.08) + bell(t, 1.06, 0.08));
+        o.lean = 0.05 * (s2 - s1);
+      },
+    },
   };
 
   /* bone poses: the same player as attachRegions (one-shot with strength k, the gentle loop while the claw is right
