@@ -69,7 +69,7 @@ MERGE_LUM = {'turtle': 1.5, 'fish': 1.5}
 MERGE_CH = {'dog': 8}
 # per friend, which source places the fabrics round the back: the seal's MV views guessed a yellow jacket back (the
 # sheet draws it blue) — the sheet's labels for it
-TEX_KIND = {'seal': 'clean'}
+TEX_KIND = {'seal': 'clean', 'puppy': 'clean', 'iguana': 'clean'}
 MV_TRUST = float(os.environ.get('TC_MVT', 9))     # (Lab distance, L x 0.6: an MV region this far from every picture colour is left out)
 SEAM_SMOOTH = int(os.environ.get('TC_SEAM', 40))      # (diffusion rounds for the fabric seams on the fine mesh)
 ISLAND = 0.002                                   # (patches smaller than this share of the surface are absorbed)
@@ -101,6 +101,8 @@ SHEET_VIEWS = {
     'turtle': {'front': (508, 226), 'head': (179, 224), 'tail': (181, 562)},
     'fish':   {'front': (523, 220), 'head': (185, 218), 'tail': (185, 553)},
     'duck':   {'front': (179, 260), 'side': (515, 250), 'back': (178, 560)},
+    'puppy':  {'front': (169, 188), 'side': (498, 198), 'back': (169, 572)},
+    'iguana': {'front': (161, 200), 'side': (486, 199), 'back': (171, 581)},
 }
 SIDE_ON = ('turtle', 'fish')                     # game picture = a side view
 # a letter on a side-on friend's flank (picture pixels x0, y0, x1, y1): mirrored onto the other side it would read
@@ -553,7 +555,10 @@ TURN_DIR = os.path.join(ROOT, 'design', 'turnaround')
 # 'left' is the character's left side, seen from +x). Side-on friends (picture = a side view, head toward -x): their
 # 'left' is the picture's side, 'front' faces the head, 'back' the tail, 'right' the far flank
 TURN_MAP = {'front': 'front', 'side': 'left', 'back': 'back', 'side2': 'right'}
-TURN_NO_TAILS = ('mouse', 'duck')
+TURN_NO_TAILS = ('mouse', 'duck', 'puppy', 'iguana')   # (puppy, iguana: the sheet's side is a new drawing, not this mesh's outline)
+# the turnaround is a new drawing, not a render of this mesh: fitting the depth flattened the head, and the side
+# drawings put the shirt on the legs. The back view only says which fabric wraps round (LABEL_VIEWS), baked clean.
+TURN_COLOR = ('puppy', 'iguana')
 TURN_MAP_SIDE = {'front': 'left', 'head': 'front', 'tail': 'back', 'flank': 'right'}
 
 
@@ -1605,7 +1610,7 @@ SHEET_OWN = ('turkey',)
 FAN = {}
 # which sheet views place the fabrics: the mouse's side view hangs its arms down the flanks (the picture holds the
 # paws up at the chest) — grey patches on the shirt's sides; its back view alone wraps the shirt round
-LABEL_VIEWS = {'mouse': ('back',)}
+LABEL_VIEWS = {'mouse': ('back',), 'puppy': ('back',), 'iguana': ('back',)}
 # friends whose SHEET_DROP holes stay empty (the picture's fabrics reach in round the mesh instead): the turkey's
 # brown head-back on the sheet, dropped, is the picture's red head
 NO_HOLE_FILL = ('turkey',)                      # (how far behind the picture's seeds the sheet's start)               # the bake's views that are the user's picture (not the sheet)
@@ -2620,7 +2625,8 @@ def build(kind, art, res, target, sheets=None, dbg=None, shape='tsg', atlas=1024
             lut = colour_lut(Sf[both], rgbP[both])
         skip = SHEET_SKIP.get(kind, ()) if not TURN_NOW else ()
         if shape == 'tsg' and TURN_NOW:
-            skip = tuple(skip) + (() if os.environ.get('TC_TURN_DEPTH', '1') == '1' else ('depth',))
+            depth_on = os.environ.get('TC_TURN_DEPTH', '1') == '1' and kind not in TURN_COLOR
+            skip = tuple(skip) + (() if depth_on else ('depth',))
             if kind in TURN_NO_TAILS:                  # (TripoSG made its tail already: a second one was added)
                 skip = tuple(skip) + ('tails',)
         elif shape == 'tsg':                         # (TripoSG's depth and parts are its own, from the picture: the
@@ -2641,7 +2647,7 @@ def build(kind, art, res, target, sheets=None, dbg=None, shape='tsg', atlas=1024
             v = centre_flank(v, f, fp)
         if kind not in SIDE_ON and 'tails' not in skip:
             v, f = add_tails(v, f, views, k, h, gy, dbg)
-        if TURN_NOW and os.environ.get('TC_HULL', '1') == '1':
+        if TURN_NOW and os.environ.get('TC_HULL', '1') == '1' and kind not in TURN_COLOR:
             hd = None if kind in SIDE_ON else (0.0, gy, a['head'][2] * w, a['head'][3] * h)
             v, f = hull_carve(v, f, views, k, h, A, fp, kind, dbg=dbg, head=hd)
             v = fit_front(v, f, A, fp, dbg)            # (the outline exactly the picture's again)
@@ -2675,9 +2681,9 @@ def build(kind, art, res, target, sheets=None, dbg=None, shape='tsg', atlas=1024
         global TEX_MODE
         tex_mode0 = TEX_MODE
         TEX_MODE = TEX_KIND.get(kind, TEX_MODE) if TEX_MODE == 'mvlabel' else TEX_MODE
-        if TURN_NOW and os.environ.get('TC_SELECT', '1') == '1':
+        if TURN_NOW and os.environ.get('TC_SELECT', '1') == '1' and kind not in TURN_COLOR:
             vmap, idx, uv, tex = bake_select(v, f, n, bvs, res=atlas, pad=8 * atlas // 1024, dbg=dbg)
-        elif TURN_NOW and not os.environ.get('TC_TURN_LABEL'):
+        elif TURN_NOW and not os.environ.get('TC_TURN_LABEL') and kind not in TURN_COLOR:
             vmap, idx, uv, tex = bake_turn(v, f, n, bvs, res=atlas, pad=8 * atlas // 1024, dbg=dbg)
         elif TEX_MODE == 'mv':
             vmap, idx, uv, tex = bake_mv(kind, v, f, n, bvs, res=atlas, pad=8 * atlas // 1024, dbg=dbg)
